@@ -41,6 +41,8 @@ def check_gate(text: str) -> list:
         faults.append("must be a single line with no control characters")
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
         faults.append("control characters are not allowed")
+    if any(ord(ch) in (0x200B, 0x200C, 0x200D, 0xFEFF, 0x2060) for ch in text):
+        faults.append("invisible Unicode format characters are not allowed")
     return faults
 
 
@@ -75,6 +77,7 @@ def run_self_test() -> int:
         ("", False), ("   ", False), ("x" * 201, False),
         ("two\nlines", False), (" padded ", False),
         ("tab\there", False), ("bell\x07", False),
+        ("zero\u200bwidth", False), ("bom\ufeffhere", False),
         ("x", True), ("y" * 200, True),
     ]
     for probe, should_pass in cases:
